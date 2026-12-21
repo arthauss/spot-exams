@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style><title>امتحان سبوت هستولوجي</title>
+<meta name="claude:search" content="Timed spot-test practice exam for histology practicals covering cytology, epithelium, connective tissue, nervous tissue, skin and microscope slides. Pick chapters, each image flashes for 10 to 20 seconds in random order while you write the answer on paper, then the correct answer is revealed for self-marking. Like a lab practical or OSPE image-recognition quiz.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column. A dark "projector" stage shows the slide; underneath it says what to write on paper,
+   then (after the time is up) the correct answer with self-marking buttons. Review is a list of cards.
+   Palette comes from H&E staining: hematoxylin violet as the main colour, eosin pink for time pressure. */
+:root{
+  --bg:#f5f2f8; --surface:#ffffff; --surface-2:#ece6f2; --ink:#1c1730; --ink-2:#585069; --line:#d9d0e4;
+  --hema:#4a3a96; --on-hema:#ffffff; --eosin:#c8286b;
+  --ok:#17744e; --ok-bg:#dcf2e8; --bad:#b52a45; --bad-bg:#fbe1e6;
+  --stage:#0e0c15; --stage-ink:#f2eefa; --stage-bar:#b8a7ff; --stage-warn:#ff6fa5; --stage-ok:#5fd3a0;
+  --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13101b; --surface:#1c1827; --surface-2:#262035; --ink:#eee9f8; --ink-2:#a69eba; --line:#352e48;
+    --hema:#a898ff; --on-hema:#14101f; --eosin:#ff78ab;
+    --ok:#53c78f; --ok-bg:#16352a; --bad:#ff8196; --bad-bg:#3d1b26;
+    --stage:#0a0810; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13101b; --surface:#1c1827; --surface-2:#262035; --ink:#eee9f8; --ink-2:#a69eba; --line:#352e48;
+  --hema:#a898ff; --on-hema:#14101f; --eosin:#ff78ab;
+  --ok:#53c78f; --ok-bg:#16352a; --bad:#ff8196; --bad-bg:#3d1b26;
+  --stage:#0a0810; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font:400 16px/1.6 var(--font);
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:940px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hema);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--ink-2);font-weight:500}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.2;font-weight:700;text-wrap:balance;margin-top:6px}
+.lead{color:var(--ink-2);margin-top:12px;max-width:62ch}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 16px;font-weight:500;min-height:42px}
+.btn:hover{border-color:var(--hema)}
+.btn.primary{background:var(--hema);color:var(--on-hema);border-color:var(--hema);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{padding:13px 28px;font-size:18px;min-height:52px}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed="true"]{background:var(--hema);color:var(--on-hema);border-color:var(--hema)}
+
+/* setup */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:24px;display:grid;gap:24px}
+.field legend,.field .lab{font-weight:600;margin-bottom:8px;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:500;min-width:64px;text-align:center}
+.seg input:checked+label{background:var(--hema);color:var(--on-hema);border-color:var(--hema)}
+.seg input:focus-visible+label{outline:3px solid var(--hema);outline-offset:2px}
+.seg input:disabled+label{opacity:.4;cursor:not-allowed}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--hema)}
+.meta{color:var(--ink-2);font-size:14px}
+.setup-foot{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.chead .lab{margin:0}
+.chead .actions{gap:8px}
+.group{font-size:13px;font-weight:600;color:var(--ink-2);margin:14px 0 8px;letter-spacing:.03em}
+.group:first-of-type{margin-top:0}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.chap{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:64px}
+.chap input{position:absolute;opacity:0;pointer-events:none}
+.chap .box{width:22px;height:22px;border:2px solid var(--ink-2);border-radius:6px;display:grid;place-items:center;background:var(--surface)}
+.chap input:checked~.box{background:var(--hema);border-color:var(--hema)}
+.chap input:checked~.box::after{content:"";width:10px;height:5px;border-left:2.5px solid var(--on-hema);border-bottom:2.5px solid var(--on-hema);transform:rotate(-45deg) translate(1px,-1px)}
+.chap:has(input:checked){border-color:var(--hema);background:color-mix(in srgb,var(--hema) 11%,var(--surface))}
+.chap:has(input:focus-visible){outline:3px solid var(--hema);outline-offset:2px}
+.ctext{display:grid;gap:0;min-width:0}
+.ctext b{font-weight:600;direction:ltr;text-align:start}
+.ctext small{color:var(--ink-2);font-size:13px}
+.cnum{font:500 15px/1 var(--mono);color:var(--ink-2);direction:ltr}
+
+/* exam */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.count{font-weight:600}
+.count small{color:var(--ink-2);font-weight:400;margin-inline-start:8px}
+.stage{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;height:clamp(240px,54vh,600px);height:clamp(240px,54dvh,600px)}
+.stage img{display:block;width:100%;height:100%;object-fit:contain;background:var(--stage)}
+.bar{position:absolute;inset:0 0 auto 0;height:7px;background:rgba(255,255,255,.14);z-index:2}
+.bar i{display:block;height:100%;width:100%;background:var(--stage-bar);transform-origin:100% 50%}
+.stage.warn .bar i{background:var(--stage-warn)}
+.stage.reveal .bar i{background:var(--stage-ok)}
+.clock{position:absolute;top:16px;left:14px;z-index:2;font:500 26px/1 var(--mono);background:rgba(10,8,16,.78);color:var(--stage-ink);padding:8px 12px;border-radius:9px;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.stage.warn .clock{color:var(--stage-warn)}
+.stage.reveal .clock{color:var(--stage-ok);font:600 17px/1 var(--font)}
+.veil{position:absolute;inset:0;z-index:3;background:var(--stage);color:var(--stage-ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;flex-direction:column;gap:8px}
+.veil[hidden]{display:none}
+.veil .big{font:500 clamp(56px,14vw,110px)/1 var(--mono)}
+.veil .msg{font-size:clamp(20px,4vw,26px);font-weight:600}
+.veil .sub{color:#b8b0cc;font-size:15px}
+.below{margin-top:16px;display:grid;gap:10px}
+.paper{background:var(--surface);border:1px dashed var(--ink-2);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.paper .t{font-weight:600}
+.paper .t span{font:500 15px var(--mono);color:var(--ink-2);margin-inline-start:6px;direction:ltr;unicode-bidi:isolate}
+.paper ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.paper li{display:flex;gap:8px;align-items:center;font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+.rev{background:var(--surface);border:2px solid var(--ok);border-radius:12px;padding:6px 16px}
+.rev .rhead{font-weight:700;color:var(--ok);padding:8px 0 2px;font-size:15px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.rrow:first-of-type{border-top:0}
+.rrow .plabel{font-size:13px;color:var(--ink-2);font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rrow .ans{font-weight:600;font-size:18px;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+.marks{display:flex;gap:8px}
+.mark{border:1px solid var(--line);border-radius:10px;min-width:48px;min-height:48px;font-size:20px;background:var(--surface-2);font-weight:700;color:var(--ink-2)}
+.mark.y[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.mark.n[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.unsure{font-size:12px;border:1px solid var(--eosin);color:var(--eosin);border-radius:99px;padding:0 8px;font-weight:600}
+.note{font-size:13px;color:var(--ink-2);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.rev .note{margin:0 0 10px}
+.hint{margin-top:12px;color:var(--ink-2);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center}
+
+/* review */
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:18px}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score b{font:500 clamp(40px,10vw,64px)/1 var(--mono);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.score span{color:var(--ink-2)}
+.meter{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:3px 12px;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.chip.low{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.chip.full{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.chip b{font-family:var(--mono);font-weight:500;direction:ltr}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.filters{display:flex;gap:8px;margin:22px 0 12px;flex-wrap:wrap}
+.cards{display:grid;gap:14px}
+.card{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.thumb{border:0;padding:0;background:#fff;border-radius:10px;overflow:hidden;aspect-ratio:4/3;display:block;position:relative}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.cardhead{display:flex;gap:10px;align-items:center;color:var(--ink-2);font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.cardhead .no{font-family:var(--mono)}
+.cardhead .chtag{border:1px solid var(--line);border-radius:99px;padding:0 9px;font-size:12px;direction:ltr}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.prow:first-of-type{border-top:0}
+.prow .plabel{font-size:13px;color:var(--ink-2);font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prow .ans{font-weight:600;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+.editform{display:grid;gap:10px;margin-top:6px}
+.editform .elab{display:grid;gap:4px;font-size:13px;color:var(--ink-2);font-weight:600}
+.editform .elab span{display:flex;align-items:center;gap:6px}
+.editform input[type=text],.editform textarea,.backup textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+.editform textarea{min-height:68px;resize:vertical}
+.editform input:focus,.editform textarea:focus,.backup textarea:focus{border-color:var(--hema);outline:3px solid color-mix(in srgb,var(--hema) 35%,transparent)}
+.badge-ed{font-size:12px;border:1px solid var(--hema);color:var(--hema);border-radius:99px;padding:0 8px;font-weight:600}
+.linkbtn{border:0;background:none;color:var(--hema);padding:4px 6px;font-weight:600;text-decoration:underline;min-height:32px}
+.rev .rhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edit-row{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:60;font-size:15px;max-width:calc(100vw - 32px);text-align:center}
+.toast[hidden]{display:none}
+.browse .summary,.browse .filters,.browse .marks{display:none}
+.browse .cards{margin-top:18px}
+.backup summary{cursor:pointer;font-weight:600}
+.backup textarea{direction:ltr;min-height:90px;margin:10px 0;font:13px/1.4 var(--mono)}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(8,6,14,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+@media (max-width:620px){
+  .card{grid-template-columns:1fr}
+  .thumb{aspect-ratio:16/10}
+  .panel,.summary{padding:16px}
+  .chaps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+
+<div id="app" dir="rtl" lang="ar">
+<div class="wrap">
+
+  <!-- ========== setup ========== -->
+  <section id="setup">
+    <p class="eyebrow">Histology practical · spot exam</p>
+    <h1>امتحان سبوت هستولوجي</h1>
+    <p class="lead">اختار الشباتر اللي عايز تتمتحن فيها. كل صورة بتظهر لوقت قصير وانت بتكتب إجابتك على ورقتك بإيدك زي الامتحان، وبعدها بتظهر الإجابة الصح علشان تصحح اللي كتبته. الترتيب متلخبط في كل مرة.</p>
+
+    <div class="panel">
+      <fieldset class="field">
+        <div class="chead">
+          <legend class="lab">الشباتر</legend>
+          <div class="actions">
+            <button class="btn small" id="chAll" type="button">اختار الكل</button>
+            <button class="btn small" id="chNone" type="button">الغي الكل</button>
+          </div>
+        </div>
+        <div id="chapList"></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>وقت كل صورة</legend>
+        <div class="seg" id="secSeg">
+          <input type="radio" name="sec" id="sec10" value="10"><label for="sec10">10 ثواني</label>
+          <input type="radio" name="sec" id="sec15" value="15" checked><label for="sec15">15 ثانية</label>
+          <input type="radio" name="sec" id="sec20" value="20"><label for="sec20">20 ثانية</label>
+        </div>
+        <p class="meta" style="margin-top:8px">الصور اللي فيها أكتر من سهم أو أكتر من إجابة بتاخد 5 ثواني زيادة لكل إجابة إضافية (بحد أقصى 15).</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>الإجابة الصح بتظهر امتى؟</legend>
+        <div class="seg" id="revSeg">
+          <input type="radio" name="rev" id="revManual" value="manual" checked><label for="revManual">بعد كل صورة، وأنا اللي أدوس التالي</label>
+          <input type="radio" name="rev" id="revAuto" value="auto"><label for="revAuto">بعد كل صورة، وتتغير لوحدها بعد 8 ثواني</label>
+          <input type="radio" name="rev" id="revEnd" value="end"><label for="revEnd">في الآخر بس</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>عدد الصور</legend>
+        <div class="seg" id="cntSeg">
+          <input type="radio" name="cnt" id="cnt10" value="10"><label for="cnt10">10</label>
+          <input type="radio" name="cnt" id="cnt20" value="20"><label for="cnt20">20</label>
+          <input type="radio" name="cnt" id="cnt40" value="40" checked><label for="cnt40">40</label>
+          <input type="radio" name="cnt" id="cntAll" value="all"><label for="cntAll" id="cntAllLab">كل الصور</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <div class="edit-row">
+          <div><div class="lab">الإجابات</div><p class="meta" id="editCount"></p></div>
+          <button class="btn" id="browseBtn" type="button">اتصفح الصور وعدّل الإجابات</button>
+        </div>
+        <details class="backup" style="margin-top:12px">
+          <summary>نسخة احتياطية من تعديلاتي</summary>
+          <p class="meta" style="margin-top:8px">التعديلات بتتحفظ في المتصفح ده بس. اضغط "اعرض / انسخ"، واحفظ النص عندك. ولو فتحت الصفحة من جهاز تاني الصق النص هنا واضغط استيراد.</p>
+          <textarea id="bkTxt" rows="4" spellcheck="false" placeholder="{}"></textarea>
+          <div class="actions"><button class="btn small" id="bkExport" type="button">اعرض / انسخ تعديلاتي</button><button class="btn small" id="bkImport" type="button">استيراد</button></div>
+        </details>
+      </div>
+
+      <label class="check"><input type="checkbox" id="soundChk"><span>صوت تنبيه بسيط عند تغيير الصورة</span></label>
+
+      <div class="setup-foot">
+        <p class="meta" id="estimate"></p>
+        <button class="btn primary big" id="startBtn" type="button">ابدأ الامتحان</button>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:14px">الصور كلها من سلايدات الملف. الصور اللي عليها X أزرق مش موجودة، والرسومات اللي الإجابة مكتوبة عليها جوه الصورة اتشالت منها أو اتستبعدت. الصور اللي بتظهر في أكتر من شابتر (زي الـ Microscopes) بتتحسب مرة واحدة.</p>
+  </section>
+
+  <!-- ========== exam ========== -->
+  <section id="exam" hidden>
+    <div class="topbar">
+      <div class="count"><span id="countNow">سبوت 1 / 40</span></div>
+      <div class="actions">
+        <button class="btn" id="pauseBtn" type="button">إيقاف مؤقت</button>
+        <button class="btn" id="quitBtn" type="button">إنهاء الامتحان</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="clock" id="clock" aria-live="off">15</div>
+      <img id="spotImg" alt="" draggable="false">
+      <div class="veil" id="veil"><span class="big" id="veilBig"></span><span class="msg" id="veilMsg"></span><span class="sub" id="veilSub"></span></div>
+    </div>
+    <div class="below" id="below"></div>
+    <div class="hint">
+      <span id="hintTxt"></span>
+      <button class="btn" id="nextBtn" type="button">خلّصت ←</button>
+    </div>
+  </section>
+
+  <!-- ========== review ========== -->
+  <section id="review" hidden>
+    <div class="topbar"><p class="eyebrow" id="revEyebrow">النتيجة</p><button class="btn" id="backBtn" type="button" hidden>← رجوع للإعدادات</button></div>
+    <h1 style="margin-bottom:18px" id="revTitle">راجع إجاباتك</h1>
+    <div class="summary">
+      <div class="score"><b id="scoreNum">0 / 0</b><span id="scorePct"></span></div>
+      <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+      <div class="topics" id="topics"></div>
+      <p class="meta" id="reviewMeta">علّم كل إجابة ✓ لو كتبتها صح أو ✗ لو غلط. الأرقام (#) بنفس ترتيب الأسئلة اللي كتبتها على ورقتك.</p>
+      <div class="actions">
+        <button class="btn primary" id="againBtn" type="button">امتحان جديد</button>
+        <button class="btn" id="wrongBtn" type="button">امتحان من الغلط بس</button>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="فلتر">
+      <button class="btn" id="fAll" type="button" aria-pressed="true">الكل</button>
+      <button class="btn" id="fWrong" type="button" aria-pressed="false">الغلط بس</button>
+      <button class="btn" id="fOpen" type="button" aria-pressed="false">لسه متصححش</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="lightbox" id="lightbox" hidden><img id="lightImg" alt=""></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var CHAPTERS=[{"id": "cyto", "en": "Cytology", "ar": "السيتولوجي", "pages": "سلايد 2–49", "grp": "main"}, {"id": "epi", "en": "Epithelium", "ar": "الأنسجة الطلائية", "pages": "سلايد 51–80", "grp": "main"}, {"id": "ct", "en": "Connective Tissue", "ar": "النسيج الضام", "pages": "سلايد 82–101", "grp": "main"}, {"id": "ner", "en": "Nervous Tissue", "ar": "النسيج العصبي", "pages": "سلايد 103–113", "grp": "extra"}, {"id": "skin", "en": "Skin", "ar": "الجلد", "pages": "سلايد 115–132", "grp": "extra"}, {"id": "mic", "en": "Microscopes", "ar": "الميكروسكوب", "pages": "سلايد 134–163", "grp": "extra"}];
+var TOPICS={"memb": "Cell membrane", "mito": "Mitochondria", "er": "ER (rough / smooth)", "golgi": "Golgi", "lyso": "Lysosomes", "cyto": "Centriole · Cilia · Microvilli · MT", "incl": "Inclusions", "nuc": "Nucleus & chromosomes", "mix": "أسئلة آخر السيتولوجي", "ssq": "Simple squamous", "scu": "Simple cuboidal", "scol": "Simple columnar", "pseudo": "Pseudostratified", "strat": "Stratified squamous", "trans": "Transitional", "gland": "Glands & secretion", "taste": "Taste buds", "epiq": "أسئلة آخر الإبيثيليوم", "ctcell": "CT cells", "ctfat": "Adipose tissue", "ctfib": "CT fibers", "cttype": "Mucoid CT", "ctq": "أسئلة آخر الـ CT", "neuron": "Nerve cell", "nerve": "Nerve trunk", "nerq": "أسئلة الـ nervous", "skintype": "Thick / thin skin", "skinlay": "Skin layers", "skinapp": "Skin appendages", "skinq": "أسئلة الـ skin"};
+var QNOTE="السؤال ده من آخر الشابتر ومفيهوش مفتاح إجابة في الملف، فالإجابة مستنتجة من شرح السلايدات.";
+var ITEMS=[{"id":"p02a","s":2,"ch":["cyto"],"t":"memb","parts":[{"label":null,"ans":"Cell membrane (molecular structure, fluid mosaic)","c":null,"unsure":false}]},{"id":"p03a","s":3,"ch":["cyto"],"t":"memb","parts":[{"label":null,"ans":"Cell membrane (EM): trilaminar، خطين غامقين وبينهم طبقة فاتحة","c":null,"unsure":false}]},{"id":"p04a","s":4,"ch":["cyto"],"t":"memb","parts":[{"label":null,"ans":"Cell membranes of two adjacent cells (EM)","c":null,"unsure":false}]},{"id":"p04b","s":4,"ch":["cyto"],"t":"memb","parts":[{"label":"النجوم ★","ans":"Cytoplasm","c":"#3f6fd0","unsure":false},{"label":"الأسهم الصغيرة","ans":"Cell membrane","c":"#222","unsure":false},{"label":"السهم الطويل","ans":"Intercellular space","c":"#222","unsure":false}]},{"id":"p07a","s":7,"ch":["cyto"],"t":"mito","parts":[{"label":null,"ans":"Mitochondria (EM)","c":null,"unsure":false}]},{"id":"p07b","s":7,"ch":["cyto"],"t":"mito","parts":[{"label":null,"ans":"Mitochondria (رسم + EM)","c":null,"unsure":false}]},{"id":"p11b","s":11,"ch":["cyto"],"t":"mito","parts":[{"label":null,"ans":"Mitochondria (وفي الركن فوق شمال RER)","c":null,"unsure":false}]},{"id":"p11c","s":11,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER: النقط السودا على الأغشية = ribosomes (وفي الأطراف mitochondria)","c":null,"unsure":false}],"note":"عنوان السلايد 'Mitochondria - RER': الصورة اللي في النص ميتوكوندريا والصورة اللي على اليمين RER."},{"id":"p08a","s":8,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER (رسم 3D)","c":null,"unsure":false}]},{"id":"p08b","s":8,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER (EM): cisternae + ribosomes","c":null,"unsure":false}]},{"id":"p08c","s":8,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER (EM)","c":null,"unsure":false}]},{"id":"p08d","s":8,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER (رسم): cisternae عليها ribosomes","c":null,"unsure":false}]},{"id":"p09a","s":9,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"sER: smooth ER (رسم)","c":null,"unsure":false}]},{"id":"p09b","s":9,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"sER: smooth ER (EM)","c":null,"unsure":false}]},{"id":"p11a","s":11,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"sER: smooth ER (EM)، وتحت mitochondrion","c":null,"unsure":false}]},{"id":"p10a","s":10,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER (فوق) + sER (تحت): anastomosis","c":null,"unsure":false}]},{"id":"p10b","s":10,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"RER (الوردي فوق) + sER (الأخضر تحت): anastomosis","c":null,"unsure":false}]},{"id":"p18a","s":18,"ch":["cyto"],"t":"er","parts":[{"label":null,"ans":"Nissl's granules (= RER) في nerve cell: localized basophilia","c":null,"unsure":false}]},{"id":"p12a","s":12,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus: -ve Golgi image (light area) في H&E","c":null,"unsure":false}]},{"id":"p12b","s":12,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus: Silver stain (بني) في epididymis","c":null,"unsure":false}]},{"id":"p12c","s":12,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus: Silver stain (بني supranuclear)","c":null,"unsure":false}]},{"id":"p13a","s":13,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (رسم 3D): cis face + trans face","c":null,"unsure":false}]},{"id":"p13b","s":13,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (EM)","c":null,"unsure":false}]},{"id":"p13c","s":13,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (رسم باليد)","c":null,"unsure":false}]},{"id":"p14a","s":14,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (EM)","c":null,"unsure":false}]},{"id":"p14b","s":14,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (EM)","c":null,"unsure":false}]},{"id":"p14c","s":14,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (EM)","c":null,"unsure":false}]},{"id":"p14d","s":14,"ch":["cyto"],"t":"golgi","parts":[{"label":null,"ans":"Golgi apparatus (EM)","c":null,"unsure":false}]},{"id":"p15a","s":15,"ch":["cyto"],"t":"lyso","parts":[{"label":null,"ans":"Primary lysosome: homogeneous","c":null,"unsure":false}]},{"id":"p15b","s":15,"ch":["cyto"],"t":"lyso","parts":[{"label":null,"ans":"Primary lysosome: homogeneous","c":null,"unsure":false}]},{"id":"p16a","s":16,"ch":["cyto"],"t":"lyso","parts":[{"label":null,"ans":"Secondary lysosome: multivesicular body","c":null,"unsure":false}]},{"id":"p16b","s":16,"ch":["cyto"],"t":"lyso","parts":[{"label":null,"ans":"Secondary lysosome: heterolysosome","c":null,"unsure":false}]},{"id":"p17a","s":17,"ch":["cyto"],"t":"lyso","parts":[{"label":null,"ans":"Secondary lysosome: autolysosome (جواه mitochondrion)","c":null,"unsure":false}]},{"id":"p17b","s":17,"ch":["cyto"],"t":"lyso","parts":[{"label":null,"ans":"Secondary lysosome: autolysosome","c":null,"unsure":false}]},{"id":"p19a","s":19,"ch":["cyto"],"t":"cyto","parts":[{"label":"MT","ans":"Microtubules","c":null,"unsure":false},{"label":"AF","ans":"Actin filaments (microfilaments)","c":null,"unsure":false}]},{"id":"p21a","s":21,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Centriole (TS): 9 peripheral triplets of MT (9×3 = 27)","c":null,"unsure":false}]},{"id":"p21b","s":21,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Centriole (رسم LS): 9 triplets","c":null,"unsure":false}]},{"id":"p22a","s":22,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Centrioles (LS)","c":null,"unsure":false}]},{"id":"p22b","s":22,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Centriole (LS) + TS في الركن","c":null,"unsure":false}]},{"id":"p22c","s":22,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Centriole (TS): triplets (a, b, c)","c":null,"unsure":false}]},{"id":"p22d","s":22,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Centriole (TS)","c":null,"unsure":false}]},{"id":"p23a","s":23,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Cilium (TS): 9 peripheral doublets + 2 central singlets","c":null,"unsure":false}]},{"id":"p23b","s":23,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Cilium (LS) مع الـ basal body (= centriole)","c":null,"unsure":false}]},{"id":"p24a","s":24,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Cilia (LS)","c":null,"unsure":false}]},{"id":"p25a","s":25,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Microvilli (LS + TS): actin core، من غير basal body","c":null,"unsure":false}]},{"id":"p25b","s":25,"ch":["cyto"],"t":"cyto","parts":[{"label":null,"ans":"Microvilli + glycocalyx","c":null,"unsure":false}]},{"id":"p27a","s":27,"ch":["cyto"],"t":"incl","parts":[{"label":null,"ans":"Glycogen (stored CHO) في الكبد: PAS / Best's carmine","c":null,"unsure":false}]},{"id":"p28a","s":28,"ch":["cyto"],"t":"incl","parts":[{"label":null,"ans":"Glycogen (EM): rosettes","c":null,"unsure":false}]},{"id":"p28b","s":28,"ch":["cyto"],"t":"incl","parts":[{"label":null,"ans":"Glycogen (EM)","c":null,"unsure":false},{"label":"رقم 1","ans":"Alpha granules (rosette)","c":"#e0392f","unsure":false},{"label":"رقم 2","ans":"Beta granules (single)","c":"#e0392f","unsure":false}]},{"id":"p29a","s":29,"ch":["cyto"],"t":"incl","parts":[{"label":null,"ans":"Fat (lipid droplets) في fat cells: H&E","c":null,"unsure":false}]},{"id":"p29b","s":29,"ch":["cyto"],"t":"incl","parts":[{"label":null,"ans":"Fat (lipid): Sudan III","c":null,"unsure":false}]},{"id":"p30a","s":30,"ch":["cyto"],"t":"incl","parts":[{"label":null,"ans":"Melanin pigment (EM)","c":null,"unsure":false}]},{"id":"p31a","s":31,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Nucleus (LM): nuclei بيها nucleoli","c":null,"unsure":false}]},{"id":"p33a","s":33,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Euchromatic nucleus (EM)","c":null,"unsure":false}]},{"id":"p34a","s":34,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Heterochromatic nucleus (EM)","c":null,"unsure":false}]},{"id":"p35a","s":35,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Nuclear membrane (envelope) + nuclear pore (annulus)","c":null,"unsure":false}]},{"id":"p36a","s":36,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Metaphase chromosome","c":null,"unsure":false}]},{"id":"p36b","s":36,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Metaphase of mitosis (LM)","c":null,"unsure":false}]},{"id":"p37a","s":37,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Karyotype: normal human female (46, XX)","c":null,"unsure":false}]},{"id":"p37b","s":37,"ch":["cyto"],"t":"nuc","parts":[{"label":null,"ans":"Karyotype: normal human male (46, XY)","c":null,"unsure":false}]},{"id":"p38","s":38,"ch":["cyto"],"t":"mix","parts":[{"label":"Red arrows","ans":"Golgi apparatus (saccules / cisternae)","c":"#e0392f","unsure":true},{"label":"Green arrow","ans":"Mitochondria. Stain: Janus green (أو iron hematoxylin). Feature: 2 membranes + cristae","c":"#2fa84f","unsure":false}],"inferred":true},{"id":"p39","s":39,"ch":["cyto"],"t":"mix","parts":[{"label":"Green arrows","ans":"Cell membrane","c":"#2fa84f","unsure":false},{"label":"Red arrow","ans":"Intercellular space","c":"#e0392f","unsure":false},{"label":"Star ☆","ans":"Cytoplasm","c":"#e0392f","unsure":false}],"inferred":true},{"id":"p40","s":40,"ch":["cyto"],"t":"mix","parts":[{"label":"المستطيل","ans":"Phospholipids","c":"#222","unsure":false},{"label":"Yellow arrows","ans":"Integral (transmembrane) proteins","c":"#f1c40f","unsure":false},{"label":"Blue arrow","ans":"Carbohydrate chain (glycolipid / glycoprotein, glycocalyx)","c":"#14306b","unsure":false}],"inferred":true},{"id":"p41","s":41,"ch":["cyto"],"t":"mix","parts":[{"label":"Organelle","ans":"Mitochondria","c":"#222","unsure":false},{"label":"Blue arrows","ans":"Cristae (inner membrane folds)","c":"#14306b","unsure":false},{"label":"Arrowhead","ans":"Matrix","c":"#e0392f","unsure":true}],"inferred":true},{"id":"p42","s":42,"ch":["cyto"],"t":"mix","parts":[{"label":"Red arrow","ans":"Golgi apparatus (saccules)","c":"#e0392f","unsure":false},{"label":"Green arrow","ans":"Large secretory vesicle (trans face)","c":"#2fa84f","unsure":true},{"label":"Yellow arrow","ans":"Small transfer vesicles (cis face)","c":"#f1c40f","unsure":true}],"inferred":true},{"id":"p43","s":43,"ch":["cyto"],"t":"mix","parts":[{"label":"Organelle","ans":"Smooth ER (sER)","c":"#222","unsure":false},{"label":"Function","ans":"Lipid (fat) & steroid synthesis","c":"#222","unsure":false},{"label":"Yellow arrows","ans":"Cisternae (tubules / vesicles)","c":"#f1c40f","unsure":false}],"inferred":true},{"id":"p44","s":44,"ch":["cyto"],"t":"mix","parts":[{"label":"Organelle","ans":"Rough ER (RER)","c":"#222","unsure":true},{"label":"Red arrows","ans":"Cisternae (عليها ribosomes)","c":"#e0392f","unsure":true},{"label":"Function","ans":"Protein synthesis","c":"#222","unsure":false}],"inferred":true},{"id":"p45","s":45,"ch":["cyto"],"t":"mix","parts":[{"label":"Organelle","ans":"Centriole (TS)","c":"#222","unsure":false},{"label":"Red arrows","ans":"Triplets of microtubules","c":"#e0392f","unsure":false},{"label":"Arranged as","ans":"9 peripheral triplets (9 × 3 = 27 MT)","c":"#222","unsure":false}],"inferred":true},{"id":"p46","s":46,"ch":["cyto"],"t":"mix","parts":[{"label":"Organelle","ans":"Cilium (TS)","c":"#222","unsure":false},{"label":"Yellow arrows","ans":"Peripheral doublets (9)","c":"#f1c40f","unsure":false},{"label":"Blue arrows","ans":"Central singlets (2)","c":"#2f6fd6","unsure":false}],"inferred":true},{"id":"p47","s":47,"ch":["cyto"],"t":"mix","parts":[{"label":"Blue arrow","ans":"Nucleolus","c":"#2f6fd6","unsure":false},{"label":"Its function","ans":"Formation of ribosomes (rRNA synthesis)","c":"#2f6fd6","unsure":false},{"label":"Red arrow","ans":"Nuclear membrane (envelope)","c":"#e0392f","unsure":false}],"inferred":true},{"id":"p48","s":48,"ch":["cyto"],"t":"mix","parts":[{"label":"Green arrow","ans":"Euchromatin (الفاتح)","c":"#2fa84f","unsure":false},{"label":"Red arrow","ans":"Heterochromatin (الغامق)","c":"#e0392f","unsure":false}],"inferred":true},{"id":"p49","s":49,"ch":["cyto"],"t":"mix","parts":[{"label":"1 (blue)","ans":"Mitochondria","c":"#2f6fd6","unsure":false},{"label":"2 (red)","ans":"Rough ER (RER)","c":"#e0392f","unsure":false},{"label":"3 (green)","ans":"Glycogen (granules)","c":"#2fa84f","unsure":true}],"inferred":true},{"id":"p54b","s":54,"ch":["epi","mic"],"t":"ssq","parts":[{"label":null,"ans":"Simple squamous epithelium (endothelium of the aorta)","c":null,"unsure":false}],"note":"الأسهم على النواة المفلطحة (شبه النقطة) فوق جدار الشريان. Function: smooth surface for easy passage of blood."},{"id":"p54c","s":54,"ch":["epi","mic"],"t":"ssq","parts":[{"label":null,"ans":"Simple squamous epithelium (endothelium) — aorta","c":null,"unsure":false}],"note":"خلايا مسطحة مش شايف غير نواتها (شبه النقطة) وتحتها جدار الشريان."},{"id":"p134b","s":134,"ch":["mic"],"t":"ssq","parts":[{"label":null,"ans":"Simple squamous epithelium (endothelium) — aorta (low power)","c":null,"unsure":false}],"note":"جدار الشريان (الألياف المتموجة) والطبقة المبطنة للـ lumen هي الـ simple squamous."},{"id":"p56a","s":56,"ch":["epi"],"t":"scu","parts":[{"label":null,"ans":"Simple cuboidal epithelium","c":null,"unsure":false}],"note":"الصورة من kidney tubules. المثال الأساسي في المحاضرة: thyroid follicles. نواة دائرية في النص وخلايا مربعة."},{"id":"p57b","s":57,"ch":["epi"],"t":"scu","parts":[{"label":null,"ans":"Simple cuboidal epithelium — thyroid follicles","c":null,"unsure":false}],"note":"حويصلات كتير (الدواير الزرقا) + مش شايف من الخلايا المبطنة غير النواة الدائرية. Function: secretion & reabsorption."},{"id":"p58b","s":58,"ch":["epi"],"t":"scol","parts":[{"label":null,"ans":"Simple columnar epithelium (gall bladder)","c":null,"unsure":false}],"note":"خلايا طويلة ونواة بيضاوية قاعدية. Function: secretion & absorption."},{"id":"p59a","s":59,"ch":["epi","mic"],"t":"scol","parts":[{"label":null,"ans":"Simple columnar epithelium — gall bladder","c":null,"unsure":false}],"note":"سطح متعرج (جبال) + خلايا باين منها شرطة صغيرة غامقة تحت (النواة)."},{"id":"p59b","s":59,"ch":["epi","mic"],"t":"scol","parts":[{"label":null,"ans":"Simple columnar epithelium — gall bladder","c":null,"unsure":false}],"note":"سطح متعرج (جبال) + خلايا باين منها شرطة صغيرة غامقة تحت (النواة)."},{"id":"p61a","s":61,"ch":["epi"],"t":"pseudo","parts":[{"label":null,"ans":"Pseudostratified columnar ciliated epithelium (with goblet cells)","c":null,"unsure":false}],"note":"الأنوية على مستويات مختلفة + cilia فوق. Site: upper respiratory tract."},{"id":"p63a","s":63,"ch":["epi","mic"],"t":"pseudo","parts":[{"label":null,"ans":"Pseudostratified columnar ciliated epithelium (respiratory tract)","c":null,"unsure":false}],"note":"قطاع عرضي بتجويف متعرج وعليه cilia."},{"id":"p63b","s":63,"ch":["epi","mic"],"t":"pseudo","parts":[{"label":null,"ans":"Pseudostratified columnar epithelium","c":null,"unsure":false}],"note":"رسم: كل الخلايا ملامسة للـ basement membrane بس الأنوية على ارتفاعات مختلفة."},{"id":"p141a","s":141,"ch":["mic"],"t":"pseudo","parts":[{"label":null,"ans":"Pseudostratified columnar ciliated epithelium","c":null,"unsure":false}]},{"id":"p65a","s":65,"ch":["epi","mic"],"t":"strat","parts":[{"label":null,"ans":"Stratified squamous NON-keratinized epithelium (esophagus)","c":null,"unsure":false}],"note":"Wet site = esophagus. من غير طبقة keratin فوق."},{"id":"p65b","s":65,"ch":["epi","mic"],"t":"strat","parts":[{"label":null,"ans":"Stratified squamous KERATINIZED epithelium (skin)","c":null,"unsure":false}],"note":"الأسهم الحمرا على طبقة الـ keratin اللي فوق. Dry site = skin."},{"id":"p142a","s":142,"ch":["mic"],"t":"strat","parts":[{"label":null,"ans":"Keratinized stratified squamous epithelium (thin skin)","c":null,"unsure":false}]},{"id":"p143a","s":143,"ch":["mic"],"t":"strat","parts":[{"label":null,"ans":"Keratinized stratified squamous epithelium (thin skin)","c":null,"unsure":false}],"note":"فيه hair follicles ← thin skin."},{"id":"p146a","s":146,"ch":["mic"],"t":"strat","parts":[{"label":null,"ans":"Non-keratinized stratified squamous epithelium (esophagus)","c":null,"unsure":false}]},{"id":"p147a","s":147,"ch":["mic"],"t":"strat","parts":[{"label":null,"ans":"Non-keratinized stratified squamous epithelium","c":null,"unsure":false}]},{"id":"p149c","s":149,"ch":["mic"],"t":"strat","parts":[{"label":null,"ans":"Non-keratinized stratified squamous epithelium (esophagus)","c":null,"unsure":false}]},{"id":"p67a","s":67,"ch":["epi","mic"],"t":"trans","parts":[{"label":null,"ans":"Transitional epithelium (urothelium)","c":null,"unsure":false}],"note":"Stratified cuboidal / uroepithelium. Visible criteria: change in the number of layers، والخلايا اللي فوق شكلها dome."},{"id":"p67b","s":67,"ch":["epi","mic"],"t":"trans","parts":[{"label":null,"ans":"Transitional epithelium (urinary bladder)","c":null,"unsure":false}],"note":"Visible criteria: change in the number of layers."},{"id":"p151a","s":151,"ch":["mic"],"t":"trans","parts":[{"label":null,"ans":"Transitional epithelium","c":null,"unsure":false}]},{"id":"p151b","s":151,"ch":["mic"],"t":"trans","parts":[{"label":null,"ans":"Transitional epithelium","c":null,"unsure":false}]},{"id":"p68a","s":68,"ch":["epi"],"t":"gland","parts":[{"label":null,"ans":"Serous gland (serous acini)","c":null,"unsure":false}],"note":"بنفسجي غامق. Secretion: water + enzymes."},{"id":"p68b","s":68,"ch":["epi"],"t":"gland","parts":[{"label":null,"ans":"Mucous gland (mucous acini)","c":null,"unsure":false}],"note":"بنفسجي فاتح، بيدوب ويسيب فراغات بيضاء."},{"id":"p68c","s":68,"ch":["epi"],"t":"gland","parts":[{"label":null,"ans":"Seromucous (mixed) gland","c":null,"unsure":false}],"note":"نص ونص: بنفسجي غامق (serous) + فراغات بيضاء (mucous)."},{"id":"p69a","s":69,"ch":["epi"],"t":"gland","parts":[{"label":"الخلية اللي على الشمال","ans":"Merocrine","c":"#e0392f","unsure":false},{"label":"الخلية اللي في النص","ans":"Apocrine","c":"#e0392f","unsure":false},{"label":"الخلية اللي على اليمين","ans":"Holocrine","c":"#e0392f","unsure":false}],"note":"Merocrine: exocytosis بدون خسارة جزء من الخلية. Apocrine: الجزء العلوي من الخلية بيتقطع مع الإفراز. Holocrine: الخلية كلها بتتحول لإفراز (زي sebaceous gland)."},{"id":"p153b","s":153,"ch":["mic"],"t":"gland","parts":[{"label":null,"ans":"Serous acini (serous gland)","c":null,"unsure":false}],"note":"بنفسجي غامق."},{"id":"p154b","s":154,"ch":["mic"],"t":"gland","parts":[{"label":null,"ans":"Mucous acini (mucous gland)","c":null,"unsure":false}],"note":"فراغات بيضاء كتير."},{"id":"p154c","s":154,"ch":["mic"],"t":"gland","parts":[{"label":null,"ans":"Mucous acini (mucous gland)","c":null,"unsure":false}],"note":"فراغات بيضاء كتير."},{"id":"p152a","s":152,"ch":["mic"],"t":"taste","parts":[{"label":null,"ans":"Taste buds (in the tongue)","c":null,"unsure":false}],"note":"Neuroepithelium: كتل بيضاوية فاتحة جوه الـ epithelium."},{"id":"p152d","s":152,"ch":["mic"],"t":"taste","parts":[{"label":null,"ans":"Taste buds (in the tongue)","c":null,"unsure":false}],"note":"Neuroepithelium: كتل بيضاوية فاتحة جوه الـ epithelium."},{"id":"p136b","s":136,"ch":["mic"],"t":"scu","parts":[{"label":null,"ans":"Simple cuboidal epithelium — thyroid follicles","c":null,"unsure":false}],"note":"حويصلات كتير + مش شايف غير النواة الدائرية."},{"id":"p137a","s":137,"ch":["mic"],"t":"scu","parts":[{"label":null,"ans":"Simple cuboidal epithelium — thyroid follicles","c":null,"unsure":false}]},{"id":"p138a","s":138,"ch":["mic"],"t":"scol","parts":[{"label":null,"ans":"Simple columnar epithelium — gall bladder","c":null,"unsure":false}]},{"id":"p139a","s":139,"ch":["mic"],"t":"scol","parts":[{"label":null,"ans":"Simple columnar epithelium — gall bladder","c":null,"unsure":false}]},{"id":"p76","s":76,"ch":["epi"],"t":"epiq","parts":[{"label":"a · الأسهم بتشاور على","ans":"Endothelium (flat nuclei lining a blood vessel، وجواها RBCs)","c":"#222222","unsure":false},{"label":"a · نوعها","ans":"Simple squamous epithelium","c":null,"unsure":false},{"label":"b · اذكر موقعين","ans":"Blood vessels (endothelium) · heart (endocardium) · وأمثلة تانية: alveoli, Bowman's capsule, body cavities (mesothelium)","c":null,"unsure":true}],"inferred":true},{"id":"p77","s":77,"ch":["epi"],"t":"epiq","parts":[{"label":"a · نوع الـ epithelium","ans":"Simple cuboidal epithelium (خلايا مربعة بنواة دائرية في النص)","c":null,"unsure":true},{"label":"b · وظيفة وموقع","ans":"Function: secretion & absorption · Site: thyroid follicles / kidney tubules","c":null,"unsure":false},{"label":"c · السهم الأسود","ans":"Basement membrane / underlying connective tissue","c":"#222222","unsure":true}],"inferred":true},{"id":"p78","s":78,"ch":["epi"],"t":"epiq","parts":[{"label":"a · نوع الـ epithelium","ans":"Pseudostratified columnar ciliated epithelium with goblet cells","c":null,"unsure":false},{"label":"b · الموقع","ans":"Upper respiratory tract (trachea / nasal cavity)","c":null,"unsure":false},{"label":"c · السهم الأسود","ans":"Cilia","c":"#222222","unsure":false},{"label":"d · الأسهم الصفرا","ans":"Goblet cells","c":"#f1c40f","unsure":false}],"note":"السؤال ده شكله 'هيشاور ع الجوبلت' زي ما مكتوب في سلايد 61.","inferred":true},{"id":"p79","s":79,"ch":["epi"],"t":"epiq","parts":[{"label":"a · نوع الـ epithelium","ans":"Stratified squamous non-keratinized epithelium","c":null,"unsure":false},{"label":"b · موقع","ans":"Esophagus (also: oral cavity, vagina)","c":null,"unsure":false},{"label":"c · الرقم 1","ans":"Superficial flat (squamous) cells","c":"#222222","unsure":false},{"label":"c · الرقم 2","ans":"Basal cells (على الـ basement membrane)","c":"#222222","unsure":true}],"inferred":true},{"id":"p80","s":80,"ch":["epi"],"t":"epiq","parts":[{"label":"a · نوع الـ epithelium + اسمه التاني","ans":"Transitional epithelium (= urothelium)","c":null,"unsure":false},{"label":"b · صفة مرئية","ans":"Number of layers changes (stratified; dome-shaped superficial cells)","c":null,"unsure":false}],"note":"في السلايد 66: Visible criteria = change the number of layers.","inferred":true},{"id":"p83a","s":83,"ch":["ct"],"t":"ctcell","parts":[{"label":null,"ans":"Undifferentiated mesenchymal cell (UMC)","c":null,"unsure":false}],"note":"خلية غير متحورة بعد: stellate بزوائد في mesenchymal tissue."},{"id":"p83b","s":83,"ch":["ct"],"t":"ctcell","parts":[{"label":null,"ans":"Undifferentiated mesenchymal cells (UMC)","c":null,"unsure":false}],"note":"رسم: خلايا نجمية بزوائد."},{"id":"p85a","s":85,"ch":["ct"],"t":"ctfat","parts":[{"label":null,"ans":"Multilocular (brown) fat cells","c":null,"unsure":false}],"note":"أكتر من fat droplet في الخلية. Function: heat generation."},{"id":"p87a","s":87,"ch":["ct"],"t":"ctcell","parts":[{"label":null,"ans":"Mast cell (EM)","c":null,"unsure":false}],"note":"Cytoplasmic granules كتير غامقة."},{"id":"p87b","s":87,"ch":["ct"],"t":"ctcell","parts":[{"label":null,"ans":"Mast cell","c":null,"unsure":false}],"note":"Cytoplasmic granules (metachromatic بـ toluidine blue). Secretes histamine & heparin."},{"id":"p88a","s":88,"ch":["ct"],"t":"ctcell","parts":[{"label":null,"ans":"Plasma cell (EM)","c":null,"unsure":false}],"note":"RER كتير جدا حوالين النواة. Function: production of antibodies."},{"id":"p88b","s":88,"ch":["ct"],"t":"ctcell","parts":[{"label":null,"ans":"Plasma cell","c":null,"unsure":false}],"note":"Cartwheel / clock-face nucleus."},{"id":"p89a","s":89,"ch":["ct"],"t":"ctfib","parts":[{"label":null,"ans":"Collagen fibers","c":null,"unsure":false}],"note":"Wavy branching bundles، الألياف نفسها non-branching. H&E: eosinophilic."},{"id":"p91a","s":91,"ch":["ct"],"t":"ctfib","parts":[{"label":null,"ans":"Elastic fibers (in the wall of a large artery)","c":null,"unsure":false}],"note":"ألياف متموجة رفيعة."},{"id":"p91b","s":91,"ch":["ct"],"t":"ctfib","parts":[{"label":null,"ans":"Elastic fibers (yellow elastic C.T.)","c":null,"unsure":false}],"note":"single, thin, branching. H&E: eosinophilic."},{"id":"p92a","s":92,"ch":["ct"],"t":"ctfib","parts":[{"label":null,"ans":"Yellow elastic C.T. (elastic fibers) — orcein stain","c":null,"unsure":false}],"note":"Orcein: brown/black. Site: blood vessels, ligaments."},{"id":"p93a","s":93,"ch":["ct"],"t":"ctfib","parts":[{"label":null,"ans":"Reticular fibers — silver stain","c":null,"unsure":false}],"note":"Anastomosing, network-like، silver: brown/black."},{"id":"p161a","s":159,"ch":["ct","mic"],"t":"cttype","parts":[{"label":null,"ans":"Mucoid connective tissue — umbilical cord (Wharton's jelly)","c":null,"unsure":false}]},{"id":"p159b","s":159,"ch":["ct","mic"],"t":"cttype","parts":[{"label":null,"ans":"Mucoid connective tissue — umbilical cord (Wharton's jelly)","c":null,"unsure":false}]},{"id":"p159d","s":159,"ch":["ct","mic"],"t":"cttype","parts":[{"label":null,"ans":"Mucoid connective tissue — umbilical cord (Wharton's jelly)","c":null,"unsure":false}],"note":"قطاع في الحبل السري: وعيتين دموية (arteries) ووريد."},{"id":"p162a","s":162,"ch":["ct","mic"],"t":"ctfat","parts":[{"label":null,"ans":"White adipose connective tissue (unilocular fat cells)","c":null,"unsure":false}],"note":"فراغات كبيرة بيضا (الدهن اتشال في التحضير) + النواة مزقوطة على الطرف: signet ring."},{"id":"p163c","s":162,"ch":["ct","mic"],"t":"ctfat","parts":[{"label":null,"ans":"White adipose connective tissue (unilocular fat cells)","c":null,"unsure":false}],"note":"signet ring appearance."},{"id":"p97","s":97,"ch":["ct"],"t":"ctq","parts":[{"label":"a · اسم الخلية اللي السهم عليها","ans":"Mast cell","c":"#f1c40f","unsure":false},{"label":"b · صفة مرئية","ans":"Cytoplasmic granules (metachromatic with toluidine blue)","c":null,"unsure":false},{"label":"c · وظيفتين","ans":"Secretion of histamine and heparin","c":null,"unsure":false}],"inferred":true},{"id":"p98","s":98,"ch":["ct"],"t":"ctq","parts":[{"label":"a · نوع الـ C.T. proper","ans":"Loose areolar connective tissue","c":null,"unsure":false},{"label":"b · موقعين","ans":"All over the body except the brain (مثلا: تحت الـ epithelium، حوالين الأوعية والأعضاء)","c":null,"unsure":false},{"label":"c · وظيفة","ans":"Limits the spread of infection / binds organs together","c":null,"unsure":false}],"inferred":true},{"id":"p99","s":99,"ch":["ct"],"t":"ctq","parts":[{"label":"a · نوع النسيج","ans":"Reticular connective tissue","c":null,"unsure":false},{"label":"b · صبغة خاصة","ans":"Silver stain (ألياف بني/أسود)","c":null,"unsure":false},{"label":"c · صفتين مرئيتين","ans":"Anastomosing fibers · network-like","c":null,"unsure":false}],"inferred":true},{"id":"p100","s":100,"ch":["ct"],"t":"ctq","parts":[{"label":"a · نوع النسيج (بالتحديد)","ans":"White fibrous C.T. — dense regular (collagen bundles)","c":null,"unsure":false},{"label":"b · موقع","ans":"Ligaments and tendons","c":null,"unsure":false},{"label":"c · صفتين مرئيتين","ans":"Parallel collagen bundles · flat fibroblast/fibrocyte nuclei between the bundles (H&E: eosinophilic)","c":null,"unsure":false}],"inferred":true},{"id":"p101","s":101,"ch":["ct"],"t":"ctq","parts":[{"label":"a · نوع النسيج (بالتحديد)","ans":"Yellow elastic connective tissue (elastic fibers)","c":null,"unsure":false},{"label":"b · موقعين","ans":"Walls of large arteries (aorta) · ligaments (e.g. ligamentum flavum)","c":null,"unsure":false},{"label":"c · صفة مرئية","ans":"Single, thin, wavy branching fibers (orcein: brown/black)","c":null,"unsure":false}],"inferred":true},{"id":"p104b","s":104,"ch":["ner"],"t":"neuron","parts":[{"label":"السهم الطويل","ans":"Nerve cell (neuron / ganglion cell)","c":"#222222","unsure":false},{"label":"رأس السهم","ans":"Nerve fibers","c":"#222222","unsure":true},{"label":"السهم المتعرج","ans":"Satellite cells","c":"#222222","unsure":true}],"note":"الصورة اللي مكتوب جنبها 'Nerve cell' في سلايد 104. إجابة رأس السهم والسهم المتعرج مستنتجة.","inferred":true},{"id":"p105b","s":105,"ch":["ner"],"t":"neuron","parts":[{"label":null,"ans":"Nissl's granules (arrow)","c":null,"unsure":false}],"note":"Basophilic clumps (RER + ribosomes) في الـ cell body."},{"id":"p106a","s":106,"ch":["ner"],"t":"neuron","parts":[{"label":null,"ans":"Lipofuscin (lipochrome) pigment (arrows)","c":null,"unsure":false}],"note":"صبغة بني/برتقالي في الـ nerve cells (wear-and-tear pigment)."},{"id":"p107a","s":107,"ch":["ner"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk (H&E)","c":null,"unsure":false}],"note":"قطاع عرضي: bundles (fascicles) محاطة بـ perineurium."},{"id":"p108a","s":108,"ch":["ner"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk (H&E)","c":null,"unsure":false}],"note":"قطاع عرضي: bundles (fascicles) محاطة بـ perineurium."},{"id":"p110a","s":110,"ch":["ner"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk — osmic acid stain","c":null,"unsure":false}],"note":"الـ myelin بيتصبغ أسود."},{"id":"p110b","s":110,"ch":["ner"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk — osmic acid stain","c":null,"unsure":false}],"note":"الـ myelin بيتصبغ أسود."},{"id":"p112a","s":112,"ch":["ner"],"t":"nerq","parts":[{"label":"1 · السهم المتعرج","ans":"Nucleus of Schwann cell","c":"#222222","unsure":true},{"label":"2 · السهم","ans":"Axon","c":"#222222","unsure":true},{"label":"3 · رأس السهم","ans":"Myelin sheath","c":"#222222","unsure":true}],"inferred":true},{"id":"p113a","s":113,"ch":["ner"],"t":"nerq","parts":[{"label":"رقم 1","ans":"Nerve cell body (perikaryon) — الدايرة المنقطة","c":"#222222","unsure":true},{"label":"رقم 2","ans":"Nucleus (with prominent nucleolus)","c":"#222222","unsure":false},{"label":"رقم 3","ans":"Satellite cells","c":"#222222","unsure":false}],"inferred":true},{"id":"p155b","s":155,"ch":["ner","mic"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk (H&E)","c":null,"unsure":false}]},{"id":"p156a","s":155,"ch":["ner","mic"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk (H&E)","c":null,"unsure":false}]},{"id":"p156b","s":155,"ch":["ner","mic"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk (H&E)","c":null,"unsure":false}]},{"id":"p157a","s":157,"ch":["ner","mic"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk — osmic acid stain","c":null,"unsure":false}]},{"id":"p158a","s":157,"ch":["ner","mic"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk — osmic acid stain","c":null,"unsure":false}]},{"id":"p158b","s":157,"ch":["ner","mic"],"t":"nerve","parts":[{"label":null,"ans":"Nerve trunk — osmic acid stain","c":null,"unsure":false}]},{"id":"p115a","s":115,"ch":["skin"],"t":"skinlay","parts":[{"label":null,"ans":"Stratified squamous keratinized epithelium (epidermis of the skin)","c":null,"unsure":false}],"note":"رسم 3D للـ epidermis."},{"id":"p116a","s":116,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thick skin (sole of the foot)","c":null,"unsure":false}],"note":"Thick skin = palms and soles."},{"id":"p116b","s":116,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thick skin (palm of the hand)","c":null,"unsure":false}],"note":"Thick skin = palms and soles."},{"id":"p116d","s":116,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thin skin (hairy skin of the arm)","c":null,"unsure":false}],"note":"Thin skin = all over the body except palms and soles."},{"id":"p118b","s":118,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thin skin","c":null,"unsure":false}],"note":"Epidermis رفيعة."},{"id":"p119b","s":119,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thick skin","c":null,"unsure":false}],"note":"Stratum corneum سميكة."},{"id":"p121a","s":121,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thick skin","c":null,"unsure":false}],"note":"Stratum corneum سميكة جدا."},{"id":"p122a","s":122,"ch":["skin"],"t":"skinlay","parts":[{"label":"الطبقة اللي فوق","ans":"Epidermis (stratified squamous keratinized epithelium)","c":null,"unsure":false},{"label":"الطبقة اللي في النص","ans":"Dermis (dense irregular connective tissue)","c":null,"unsure":false},{"label":"الطبقة اللي تحت","ans":"Subcutaneous layer = hypodermis (adipose tissue + loose C.T.)","c":null,"unsure":false}],"note":"من سلايد 122."},{"id":"p123a","s":123,"ch":["skin"],"t":"skinlay","parts":[{"label":"الطبقة اللي فوق","ans":"Epidermis","c":null,"unsure":false},{"label":"الطبقة تحتها على طول","ans":"Papillary dermis (loose C.T.)","c":null,"unsure":false},{"label":"الطبقة اللي تحتها","ans":"Reticular dermis (dense irregular C.T.)","c":null,"unsure":false}]},{"id":"p125a","s":125,"ch":["skin"],"t":"skintype","parts":[{"label":null,"ans":"Thin skin (H&E)","c":null,"unsure":false}],"note":"فيه hair follicles."},{"id":"p126a","s":126,"ch":["skin"],"t":"skinapp","parts":[{"label":"السهم الأخضر","ans":"Duct of a sweat gland","c":"#2fa84f","unsure":false},{"label":"السهم الأبيض","ans":"Sweat gland (secretory portion)","c":"#c9c9c9","unsure":false}],"note":"من سلايد 126: Sweat glands (Sg) and ducts (arrow)."},{"id":"p128a","s":128,"ch":["skin"],"t":"skinapp","parts":[{"label":null,"ans":"Sebaceous glands associated with a hair follicle","c":null,"unsure":false}],"note":"رأس السهم على الـ hair follicle. Sebaceous = holocrine."},{"id":"p129a","s":129,"ch":["skin"],"t":"skinq","parts":[{"label":"نوع الجلد","ans":"Thick skin","c":null,"unsure":false},{"label":"السهم الأحمر","ans":"Stratum corneum","c":"#e0392f","unsure":false},{"label":"السهم الأزرق","ans":"Dermal papilla","c":"#2f6fd6","unsure":true},{"label":"السهم الأخضر","ans":"Dermis (reticular layer — dense irregular C.T.)","c":"#2fa84f","unsure":false}],"inferred":true},{"id":"p130a","s":130,"ch":["skin"],"t":"skinq","parts":[{"label":"السهم الأحمر","ans":"Stratum corneum","c":"#e0392f","unsure":false},{"label":"السهم الأزرق","ans":"Stratum granulosum","c":"#2f6fd6","unsure":false},{"label":"السهم الأخضر","ans":"Stratum spinosum","c":"#2fa84f","unsure":false},{"label":"السهم الأصفر","ans":"Stratum basale","c":"#f1c40f","unsure":false}],"inferred":true},{"id":"p131a","s":131,"ch":["skin"],"t":"skinq","parts":[{"label":"نوع الجلد","ans":"Thin skin (hairy)","c":null,"unsure":false},{"label":"السهم الأحمر","ans":"Sebaceous gland","c":"#e0392f","unsure":true},{"label":"السهم الأسود","ans":"Hair follicle","c":"#222222","unsure":false}],"inferred":true},{"id":"p132a","s":132,"ch":["skin"],"t":"skinq","parts":[{"label":"رقم 1","ans":"Stratum basale","c":"#222222","unsure":false},{"label":"رقم 2","ans":"Stratum spinosum","c":"#222222","unsure":false},{"label":"رقم 3","ans":"Stratum granulosum","c":"#222222","unsure":false},{"label":"رقم 4","ans":"Stratum lucidum","c":"#222222","unsure":true},{"label":"رقم 5","ans":"Stratum corneum","c":"#222222","unsure":false},{"label":"رقم 6","ans":"Papillary layer of the dermis (dermal papillae)","c":"#222222","unsure":true},{"label":"رقم 7","ans":"Reticular layer of the dermis","c":"#222222","unsure":true}],"inferred":true}];
+
+
+/* ------------------------------------------------------------ helpers */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+/* shuffled order where two images of the same topic rarely follow each other */
+function arrange(list){
+  var pool=shuffle(list.slice()),out=[];
+  while(pool.length){
+    var last=out.length?out[out.length-1].t:null,counts={},cand;
+    pool.forEach(function(x){counts[x.t]=(counts[x.t]||0)+1});
+    var dom=null;Object.keys(counts).forEach(function(k){if(counts[k]*2>=pool.length&&counts[k]>1)dom=k});
+    if(dom&&dom!==last){cand=pool.filter(function(x){return x.t===dom})}
+    else{cand=pool.filter(function(x){return x.t!==last});if(!cand.length)cand=pool}
+    var pick=cand[Math.floor(Math.random()*cand.length)];
+    out.push(pick);pool.splice(pool.indexOf(pick),1);
+  }
+  return out;
+}
+function secsFor(item,base){return base+Math.min(15,5*(item.parts.length-1))}
+function show(name){["setup","exam","review"].forEach(function(n){$(n).hidden=(n!==name)});window.scrollTo(0,0)}
+function store(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+var IMGDIR={"p02a":"Histology-Mini-1","p03a":"Histology-Mini-1","p04a":"Histology-Mini-1","p04b":"Histology-Mini-1","p07a":"Histology-Mini-1","p07b":"Histology-Mini-1","p08a":"Histology-Mini-1","p08b":"Histology-Mini-1","p08c":"Histology-Mini-1","p08d":"Histology-Mini-1","p09a":"Histology-Mini-1","p09b":"Histology-Mini-1","p100":"Histology-Mini-1","p101":"Histology-Mini-1","p104b":"Histology-Mini-1","p105b":"Histology-Mini-1","p106a":"Histology-Mini-1","p107a":"Histology-Mini-1","p108a":"Histology-Mini-1","p10a":"Histology-Mini-1","p10b":"Histology-Mini-1","p110a":"Histology-Mini-1","p110b":"Histology-Mini-1","p112a":"Histology-Mini-1","p113a":"Histology-Mini-1","p115a":"Histology-Mini-1","p116a":"Histology-Mini-1","p116b":"Histology-Mini-1","p116d":"Histology-Mini-1","p118b":"Histology-Mini-1","p119b":"Histology-Mini-1","p11a":"Histology-Mini-1","p11b":"Histology-Mini-1","p11c":"Histology-Mini-2","p121a":"Histology-Mini-2","p122a":"Histology-Mini-2","p123a":"Histology-Mini-2","p125a":"Histology-Mini-2","p126a":"Histology-Mini-2","p128a":"Histology-Mini-2","p129a":"Histology-Mini-2","p12a":"Histology-Mini-2","p12b":"Histology-Mini-2","p12c":"Histology-Mini-2","p130a":"Histology-Mini-2","p131a":"Histology-Mini-2","p132a":"Histology-Mini-2","p134b":"Histology-Mini-2","p136b":"Histology-Mini-2","p137a":"Histology-Mini-2","p138a":"Histology-Mini-2","p139a":"Histology-Mini-2","p13a":"Histology-Mini-2","p13b":"Histology-Mini-2","p13c":"Histology-Mini-2","p141a":"Histology-Mini-2","p142a":"Histology-Mini-2","p143a":"Histology-Mini-2","p146a":"Histology-Mini-2","p147a":"Histology-Mini-2","p149c":"Histology-Mini-2","p14a":"Histology-Mini-2","p14b":"Histology-Mini-2","p14c":"Histology-Mini-2","p14d":"Histology-Mini-2","p151a":"Histology-Mini-2","p151b":"Histology-Mini-2","p152a":"Histology-Mini-3","p152d":"Histology-Mini-3","p153b":"Histology-Mini-3","p154b":"Histology-Mini-3","p154c":"Histology-Mini-3","p155b":"Histology-Mini-3","p156a":"Histology-Mini-3","p156b":"Histology-Mini-3","p157a":"Histology-Mini-3","p158a":"Histology-Mini-3","p158b":"Histology-Mini-3","p159b":"Histology-Mini-3","p159d":"Histology-Mini-3","p15a":"Histology-Mini-3","p15b":"Histology-Mini-3","p161a":"Histology-Mini-3","p162a":"Histology-Mini-3","p163c":"Histology-Mini-3","p16a":"Histology-Mini-3","p16b":"Histology-Mini-3","p17a":"Histology-Mini-3","p17b":"Histology-Mini-3","p18a":"Histology-Mini-3","p19a":"Histology-Mini-3","p21a":"Histology-Mini-3","p21b":"Histology-Mini-3","p22a":"Histology-Mini-3","p22b":"Histology-Mini-3","p22c":"Histology-Mini-3","p22d":"Histology-Mini-3","p23a":"Histology-Mini-3","p23b":"Histology-Mini-3","p24a":"Histology-Mini-3","p25a":"Histology-Mini-3","p25b":"Histology-Mini-4","p27a":"Histology-Mini-4","p28a":"Histology-Mini-4","p28b":"Histology-Mini-4","p29a":"Histology-Mini-4","p29b":"Histology-Mini-4","p30a":"Histology-Mini-4","p31a":"Histology-Mini-4","p33a":"Histology-Mini-4","p34a":"Histology-Mini-4","p35a":"Histology-Mini-4","p36a":"Histology-Mini-4","p36b":"Histology-Mini-4","p37a":"Histology-Mini-4","p37b":"Histology-Mini-4","p38":"Histology-Mini-4","p39":"Histology-Mini-4","p40":"Histology-Mini-4","p41":"Histology-Mini-4","p42":"Histology-Mini-4","p43":"Histology-Mini-4","p44":"Histology-Mini-4","p45":"Histology-Mini-4","p46":"Histology-Mini-4","p47":"Histology-Mini-4","p48":"Histology-Mini-4","p49":"Histology-Mini-4","p54b":"Histology-Mini-4","p54c":"Histology-Mini-4","p56a":"Histology-Mini-4","p57b":"Histology-Mini-4","p58b":"Histology-Mini-4","p59a":"Histology-Mini-4","p59b":"Histology-Mini-4","p61a":"Histology-Mini-5","p63a":"Histology-Mini-5","p63b":"Histology-Mini-5","p65a":"Histology-Mini-5","p65b":"Histology-Mini-5","p67a":"Histology-Mini-5","p67b":"Histology-Mini-5","p68a":"Histology-Mini-5","p68b":"Histology-Mini-5","p68c":"Histology-Mini-5","p69a":"Histology-Mini-5","p76":"Histology-Mini-5","p77":"Histology-Mini-5","p78":"Histology-Mini-5","p79":"Histology-Mini-5","p80":"Histology-Mini-5","p83a":"Histology-Mini-5","p83b":"Histology-Mini-5","p85a":"Histology-Mini-5","p87a":"Histology-Mini-5","p87b":"Histology-Mini-5","p88a":"Histology-Mini-5","p88b":"Histology-Mini-5","p89a":"Histology-Mini-5","p91a":"Histology-Mini-5","p91b":"Histology-Mini-5","p92a":"Histology-Mini-5","p93a":"Histology-Mini-5","p97":"Histology-Mini-5","p98":"Histology-Mini-5","p99":"Histology-Mini-5"};
+function imgPath(id){return (IMGDIR[id]?IMGDIR[id]+"/":"")+"img/"+id+".jpg"}
+function chName(id){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===id)return CHAPTERS[i].en;return id}
+
+/* ------------------------------------------------------------ edits (saved in this browser) */
+var ORIG={},BYID={},EDITS={},toastT=null;
+ITEMS.forEach(function(it){BYID[it.id]=it;ORIG[it.id]={a:it.parts.map(function(p){return p.ans}),u:it.parts.map(function(p){return !!p.unsure}),n:it.note||""}});
+try{EDITS=JSON.parse(read("sp-edits")||"{}")||{}}catch(e){EDITS={}}
+function applyEdit(it){
+  var o=ORIG[it.id],e=EDITS[it.id];
+  it.parts.forEach(function(p,k){p.ans=o.a[k];p.unsure=o.u[k]});
+  it.note=o.n;it.edited=false;
+  if(!e)return;
+  if(e.a)e.a.forEach(function(v,k){
+    if(it.parts[k]&&typeof v==="string"&&v.trim()){it.parts[k].ans=v.trim();if(v.trim()!==o.a[k])it.parts[k].unsure=false}
+  });
+  if(typeof e.n==="string")it.note=e.n;
+  it.edited=true;
+}
+ITEMS.forEach(applyEdit);
+function toast(msg){var t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
+function updateEditCount(){
+  var n=Object.keys(EDITS).length;
+  $("editCount").textContent=n?"عدّلت إجابات "+n+(n===1?" صورة":(n<=10?" صور":" صورة")):"لسه مفيش تعديلات. لو لقيت إجابة غلط تقدر تعدّلها هنا أو وقت الامتحان.";
+}
+function persistEdits(){
+  var ok=store("sp-edits",JSON.stringify(EDITS));
+  toast(ok?"اتحفظ ✓":"المتصفح مش بيسمح بالحفظ، التعديل شغال لحد ما تقفل الصفحة");
+  updateEditCount();
+}
+function saveEdit(id,answers,note){
+  var o=ORIG[id],same=true;
+  answers=answers.map(function(a,k){a=a.trim();return a||o.a[k]});
+  answers.forEach(function(a,k){if(a!==o.a[k])same=false});
+  note=note.trim();
+  if(note!==o.n)same=false;
+  if(same)delete EDITS[id];else EDITS[id]={a:answers,n:note};
+  applyEdit(BYID[id]);persistEdits();
+}
+function resetEdit(id){delete EDITS[id];applyEdit(BYID[id]);persistEdits()}
+function dotHtml(p){return p.c?'<span class="dot" style="background:'+p.c+'"></span>':""}
+function editFormHtml(it){
+  var h='<form class="editform" data-id="'+it.id+'" novalidate>';
+  it.parts.forEach(function(p,k){
+    h+='<label class="elab"><span>'+dotHtml(p)+esc(p.label||"الإجابة")+'</span><input type="text" dir="auto" name="a'+k+'" value="'+esc(p.ans)+'" autocomplete="off"></label>';
+  });
+  h+='<label class="elab"><span>ملاحظة (اختياري)</span><textarea name="n" dir="auto" rows="2">'+esc(it.note||"")+'</textarea></label>';
+  h+='<div class="edit-row"><div class="actions"><button class="btn primary small" type="submit">حفظ</button><button class="btn small" type="button" data-act="cancel">إلغاء</button></div>';
+  if(it.edited)h+='<button class="linkbtn" type="button" data-act="reset">رجّع الإجابة الأصلية</button>';
+  return h+'</div></form>';
+}
+function readForm(form){
+  var a=[],k=0,el;
+  while((el=form.elements["a"+k])){a.push(el.value);k++}
+  return {a:a,n:form.elements["n"].value};
+}
+updateEditCount();
+$("bkExport").addEventListener("click",function(){
+  var txt=JSON.stringify(EDITS),ta=$("bkTxt");
+  ta.value=txt;ta.focus();ta.select();
+  try{navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ ✓")},function(){toast("انسخ النص يدوي")})}catch(e){toast("انسخ النص يدوي")}
+});
+$("bkImport").addEventListener("click",function(){
+  var obj;
+  try{obj=JSON.parse($("bkTxt").value)}catch(e){toast("النص مش مظبوط");return}
+  var n=0;
+  if(obj&&typeof obj==="object")Object.keys(obj).forEach(function(id){
+    var v=obj[id],it=BYID[id];
+    if(!it||!v||!Array.isArray(v.a)||v.a.length!==it.parts.length)return;
+    if(!v.a.every(function(x){return typeof x==="string"}))return;
+    EDITS[id]={a:v.a,n:typeof v.n==="string"?v.n:""};applyEdit(it);n++;
+  });
+  if(n){persistEdits();toast("اتستورد "+n+" تعديل ✓")}else toast("مفيش تعديلات صالحة في النص");
+});
+
+/* ------------------------------------------------------------ audio */
+var actx=null;
+function beep(freq,dur){
+  if(!$("soundChk").checked)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.frequency.value=freq;o.type="sine";g.gain.value=.06;
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+
+/* ------------------------------------------------------------ setup */
+(function buildChapters(){
+  var html="",groups=[["main","الأساسي"],["extra","Extra"]];
+  groups.forEach(function(g){
+    html+='<p class="group">'+g[1]+'</p><div class="chaps">';
+    CHAPTERS.filter(function(c){return c.grp===g[0]}).forEach(function(c){
+      var n=ITEMS.filter(function(it){return it.ch.indexOf(c.id)>-1}).length;
+      html+='<label class="chap"><input type="checkbox" id="ch-'+c.id+'" checked><span class="box" aria-hidden="true"></span>'
+        +'<span class="ctext"><b>'+esc(c.en)+'</b><small>'+esc(c.ar)+' · '+esc(c.pages)+'</small></span><span class="cnum">'+n+'</span></label>';
+    });
+    html+='</div>';
+  });
+  $("chapList").innerHTML=html;
+})();
+function chosen(){return CHAPTERS.filter(function(c){return $("ch-"+c.id).checked}).map(function(c){return c.id})}
+function pool(){var sel=chosen();return ITEMS.filter(function(it){return it.ch.some(function(c){return sel.indexOf(c)>-1})})}
+function settings(){
+  var c=document.querySelector('input[name="cnt"]:checked').value,p=pool();
+  return {sec:+document.querySelector('input[name="sec"]:checked').value,
+          rev:document.querySelector('input[name="rev"]:checked').value,
+          count:c==="all"?p.length:Math.min(+c,p.length),pool:p};
+}
+function refresh(){
+  var p=pool(),n=p.length;
+  ["10","20","40"].forEach(function(v){var el=$("cnt"+v);el.disabled=(+v>n)});
+  $("cntAllLab").textContent="كل الصور ("+n+")";
+  var cur=document.querySelector('input[name="cnt"]:checked');
+  if(cur&&cur.disabled)$("cntAll").checked=true;
+  $("startBtn").disabled=(n===0);
+  if(!n){$("estimate").textContent="اختار شابتر واحد على الأقل";return}
+  var s=settings(),parts=0;p.forEach(function(it){parts+=Math.min(15,5*(it.parts.length-1))});
+  var extra=parts/n,gap=s.rev==="auto"?8.5:(s.rev==="manual"?7:1.2);
+  var secs=s.count*(s.sec+extra+gap)+3;
+  var mn=Math.max(1,Math.round(secs/60)),mt=mn===1?"دقيقة":(mn===2?"دقيقتين":(mn<=10?mn+" دقايق":mn+" دقيقة"));
+  $("estimate").textContent="حوالي "+mt+" لـ "+s.count+" صورة"+(s.rev==="manual"?" (حسب سرعتك في التصحيح)":"");
+}
+(function restore(){
+  var s=read("sp-sec"),c=read("sp-cnt"),r=read("sp-rev"),snd=read("sp-snd"),ch=read("sp-ch");
+  if(s&&$("sec"+s))$("sec"+s).checked=true;
+  if(c){var el=c==="all"?$("cntAll"):$("cnt"+c);if(el)el.checked=true}
+  if(r==="manual"||r==="auto"||r==="end")$("rev"+r.charAt(0).toUpperCase()+r.slice(1)).checked=true;
+  if(snd==="1")$("soundChk").checked=true;
+  if(ch!==null){var set=ch.split(",");CHAPTERS.forEach(function(x){$("ch-"+x.id).checked=set.indexOf(x.id)>-1})}
+})();
+document.querySelectorAll('input[name="sec"],input[name="cnt"],input[name="rev"],#chapList input').forEach(function(el){el.addEventListener("change",refresh)});
+$("chAll").addEventListener("click",function(){CHAPTERS.forEach(function(c){$("ch-"+c.id).checked=true});refresh()});
+$("chNone").addEventListener("click",function(){CHAPTERS.forEach(function(c){$("ch-"+c.id).checked=false});refresh()});
+refresh();
+
+/* ------------------------------------------------------------ exam */
+var run=null;
+var spotImg=$("spotImg"),stage=$("stage"),veil=$("veil");
+function setVeil(big,msg,sub){$("veilBig").textContent=big||"";$("veilMsg").textContent=msg||"";$("veilSub").textContent=sub||"";veil.hidden=false}
+function preload(i){
+  for(var k=i;k<i+3&&k<run.order.length;k++){
+    if(!run.cache[k]){var im=new Image();im.src=imgPath(run.order[k].id);run.cache[k]=im}
+  }
+}
+function clearTimers(){
+  if(!run)return;
+  clearInterval(run.tick);clearTimeout(run.to);run.tick=null;run.to=null;
+}
+function start(items){
+  var s=settings();
+  store("sp-sec",String(s.sec));store("sp-cnt",document.querySelector('input[name="cnt"]:checked').value);
+  store("sp-rev",s.rev);store("sp-snd",$("soundChk").checked?"1":"0");store("sp-ch",chosen().join(","));
+  run={order:items,i:-1,marks:items.map(function(it){return it.parts.map(function(){return null})}),base:s.sec,rev:s.rev,
+       cache:[],paused:false,phase:"idle",end:0,rem:0,dur:0,tick:null,to:null};
+  show("exam");
+  stage.classList.remove("warn","reveal");
+  spotImg.style.visibility="hidden";
+  $("clock").textContent=s.sec;
+  $("below").innerHTML="";
+  $("countNow").textContent="جهّز ورقتك";
+  $("pauseBtn").disabled=true;$("nextBtn").disabled=true;
+  $("hintTxt").textContent="";
+  preload(0);
+  countdown(3);
+}
+function countdown(n){
+  setVeil(String(n),"","جهّز ورقتك وقلمك. الصورة الأولى بعد ثواني");
+  beep(660,.12);
+  run.to=setTimeout(function(){if(n>1)countdown(n-1);else nextSpot()},900);
+}
+function nextSpot(){
+  run.i++;
+  if(run.i>=run.order.length){finish();return}
+  var it=run.order[run.i];
+  preload(run.i);
+  $("countNow").textContent="سبوت "+(run.i+1)+" / "+run.order.length;
+  buildPaper(it);
+  stage.classList.remove("warn","reveal");
+  spotImg.style.visibility="hidden";
+  $("nextBtn").textContent="خلّصت ←";
+  $("hintTxt").textContent="Space أو Enter لو خلصت بدري · Esc إيقاف مؤقت";
+  setVeil("","جاري التحميل…","");
+  var im=run.cache[run.i];
+  var go=function(){
+    if(!run||run.order[run.i]!==it)return;
+    spotImg.src=im.src;
+    var begin=function(){
+      if(!run||run.order[run.i]!==it)return;
+      spotImg.style.visibility="visible";veil.hidden=true;
+      run.phase="spot";run.dur=secsFor(it,run.base)*1000;run.end=Date.now()+run.dur;
+      $("pauseBtn").disabled=false;$("nextBtn").disabled=false;
+      beep(880,.12);
+      run.tick=setInterval(tick,100);tick();
+    };
+    if(spotImg.decode){spotImg.decode().then(begin,begin)}else{begin()}
+  };
+  if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=go}
+}
+function tick(){
+  if(!run||run.paused||run.editing)return;
+  if(run.phase!=="spot"&&run.phase!=="reveal")return;
+  var rem=run.end-Date.now();
+  if(rem<=0){if(run.phase==="spot")endSpot();else advance();return}
+  $("barFill").style.transform="scaleX("+(rem/run.dur).toFixed(4)+")";
+  if(run.phase==="spot"){
+    var sec=Math.ceil(rem/1000);
+    if($("clock").textContent!==String(sec)){
+      $("clock").textContent=sec;
+      if(sec<=3)beep(520,.08);
+    }
+    stage.classList.toggle("warn",rem<=3000);
+  }
+}
+function endSpot(){
+  if(!run||run.phase!=="spot")return;
+  clearInterval(run.tick);run.tick=null;
+  beep(330,.2);
+  var last=run.i>=run.order.length-1;
+  if(run.rev==="end"){
+    run.phase="gap";
+    spotImg.style.visibility="hidden";
+    $("barFill").style.transform="scaleX(0)";$("clock").textContent="0";
+    $("pauseBtn").disabled=true;$("nextBtn").disabled=true;
+    setVeil("",last?"خلص الامتحان":"الصورة اللي بعدها…","");
+    run.to=setTimeout(nextSpot,last?900:1100);
+    return;
+  }
+  revealNow();
+}
+function revealNow(){
+  var it=run.order[run.i];
+  run.phase="reveal";
+  stage.classList.remove("warn");stage.classList.add("reveal");
+  $("clock").textContent="الإجابة";
+  buildReveal(it);
+  var last=run.i>=run.order.length-1;
+  $("nextBtn").disabled=false;
+  $("nextBtn").textContent=last?"إنهاء ← النتيجة":"الصورة اللي بعدها ←";
+  if(run.rev==="auto"){
+    run.dur=8000;run.end=Date.now()+run.dur;
+    $("hintTxt").textContent="1 = صح · 2 = غلط · الصورة اللي بعدها بعد 8 ثواني · Esc إيقاف مؤقت";
+    run.tick=setInterval(tick,100);tick();
+  }else{
+    $("barFill").style.transform="scaleX(1)";
+    $("hintTxt").textContent="علّم ✓ أو ✗ (أو اضغط 1 / 2) وبعدين Space أو Enter للي بعده";
+  }
+}
+function advance(){
+  if(!run||run.phase!=="reveal")return;
+  clearInterval(run.tick);run.tick=null;
+  var last=run.i>=run.order.length-1;
+  if(last){finish();return}
+  run.phase="gap";
+  nextSpot();
+}
+function buildPaper(it){
+  var multi=it.parts.length>1,n=run.i+1;
+  var h='<div class="paper"><div class="t">اكتب على ورقتك<span>#'+n+'</span></div>';
+  if(!multi&&!it.parts[0].label){h+='<ul><li>اسم الصورة / النسيج / التركيب</li></ul>'}
+  else{
+    h+='<ul>';
+    it.parts.forEach(function(p){h+='<li>'+dotHtml(p)+'<span>'+esc(p.label||"اسم الصورة")+'</span></li>'});
+    h+='</ul>';
+  }
+  $("below").innerHTML=h+'</div>';
+}
+function buildReveal(it){
+  var h='<div class="rev"><div class="rhead"><span>الإجابة الصح · قارنها بورقتك'+(it.edited?' <span class="badge-ed">معدّلة</span>':'')+'</span>'+(run.editing?'':'<button class="linkbtn" type="button" data-act="edit">عدّل الإجابة</button>')+'</div>';
+  if(run.editing){
+    $("below").innerHTML=h+editFormHtml(it)+'</div>';
+    var f=$("below").querySelector("input");if(f)f.focus();
+    return;
+  }
+  if(it.note)h+='<p class="note" style="border:0;padding-top:0;margin-top:4px">'+esc(it.note)+'</p>';
+  it.parts.forEach(function(p,pi){
+    var m=run.marks[run.i][pi];
+    h+='<div class="rrow"><div>'+(p.label?'<div class="plabel">'+dotHtml(p)+esc(p.label)+(p.unsure?' <span class="unsure">مش متأكد منها 100%</span>':'')+'</div>':(p.unsure?'<div class="plabel"><span class="unsure">مش متأكد منها 100%</span></div>':''))
+      +'<div class="ans">'+esc(p.ans)+'</div></div>'
+      +'<div class="marks"><button class="mark y" type="button" data-p="'+pi+'" data-v="1" aria-pressed="'+(m===true)+'" aria-label="صح">✓</button>'
+      +'<button class="mark n" type="button" data-p="'+pi+'" data-v="0" aria-pressed="'+(m===false)+'" aria-label="غلط">✗</button></div></div>';
+  });
+  if(it.inferred&&!it.edited)h+='<p class="note">'+esc(QNOTE)+'</p>';
+  $("below").innerHTML=h+'</div>';
+}
+function revEditEnd(){
+  run.editing=false;
+  if(run.rev==="auto")run.end=Date.now()+Math.max(run.editRem||0,5000);
+  $("nextBtn").disabled=false;
+  buildReveal(run.order[run.i]);
+}
+$("below").addEventListener("click",function(e){
+  if(!run||run.phase!=="reveal")return;
+  var a=e.target.closest("[data-act]");
+  if(a){
+    var it=run.order[run.i];
+    if(a.dataset.act==="edit"){run.editing=true;run.editRem=run.end-Date.now();$("nextBtn").disabled=true;buildReveal(it)}
+    else if(a.dataset.act==="cancel")revEditEnd();
+    else if(a.dataset.act==="reset"){resetEdit(it.id);revEditEnd()}
+    return;
+  }
+  var b=e.target.closest(".mark");if(!b)return;
+  setMark(+b.dataset.p,b.dataset.v==="1");
+});
+$("below").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!run||!run.editing)return;
+  var f=e.target,v=readForm(f);
+  saveEdit(f.dataset.id,v.a,v.n);revEditEnd();
+});
+function setMark(pi,val){
+  var cur=run.marks[run.i][pi];
+  run.marks[run.i][pi]=(cur===val)?null:val;
+  buildReveal(run.order[run.i]);
+}
+function markNext(val){
+  var m=run.marks[run.i];
+  for(var k=0;k<m.length;k++){if(m[k]===null){m[k]=val;buildReveal(run.order[run.i]);return}}
+}
+function pause(){
+  if(!run||(run.phase!=="spot"&&!(run.phase==="reveal"&&run.rev==="auto")))return;
+  if(!run.paused){
+    run.paused=true;run.rem=run.end-Date.now();
+    if(run.phase==="spot"){spotImg.style.visibility="hidden"}
+    setVeil("","متوقف مؤقتًا","اضغط استكمال أو Esc");
+    $("pauseBtn").textContent="استكمال";
+  }else{
+    run.paused=false;run.end=Date.now()+run.rem;
+    spotImg.style.visibility="visible";veil.hidden=true;
+    $("pauseBtn").textContent="إيقاف مؤقت";
+  }
+}
+function quit(){
+  if(!run)return;
+  clearTimers();
+  var seen=run.i+((run.phase==="spot"||run.phase==="gap"||run.phase==="reveal")?1:0);
+  run.order=run.order.slice(0,Math.max(0,Math.min(seen,run.order.length)));
+  run.marks=run.marks.slice(0,run.order.length);
+  finish(true);
+}
+function onNext(){
+  if(!run||run.paused||run.editing)return;
+  if(run.phase==="spot")endSpot();
+  else if(run.phase==="reveal")advance();
+}
+$("pauseBtn").addEventListener("click",pause);
+$("nextBtn").addEventListener("click",onNext);
+$("quitBtn").addEventListener("click",function(){
+  var b=$("quitBtn");
+  if(b.dataset.armed==="1"){b.dataset.armed="0";b.textContent="إنهاء الامتحان";quit();return}
+  b.dataset.armed="1";b.textContent="اضغط تاني للتأكيد";
+  setTimeout(function(){b.dataset.armed="0";b.textContent="إنهاء الامتحان"},2500);
+});
+document.addEventListener("keydown",function(e){
+  if(!$("lightbox").hidden){if(e.key==="Escape")$("lightbox").hidden=true;return}
+  var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;
+  if($("exam").hidden||!run)return;
+  if(e.key==="Escape"){pause();return}
+  if(e.key===" "||e.key==="Enter"||e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if(e.target&&e.target.closest&&e.target.closest("button")&&e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    e.preventDefault();onNext();return;
+  }
+  if(run.phase==="reveal"&&!run.paused){
+    if(e.key==="1")markNext(true);
+    else if(e.key==="2")markNext(false);
+  }
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&run&&!$("exam").hidden&&!run.paused)pause();
+});
+$("startBtn").addEventListener("click",function(){
+  var s=settings();
+  if(!s.pool.length)return;
+  start(arrange(shuffle(s.pool.slice()).slice(0,s.count)));
+});
+
+/* ------------------------------------------------------------ review */
+var filter="all",editIdx=-1;
+function setBrowse(on){
+  $("review").classList.toggle("browse",on);
+  $("backBtn").hidden=!on;
+  $("revEyebrow").textContent=on?"تصفّح وتعديل":"النتيجة";
+  $("revTitle").textContent=on?"كل الصور والإجابات":"راجع إجاباتك";
+}
+function chIdx(it){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===it.ch[0])return i;return 99}
+$("browseBtn").addEventListener("click",function(){
+  var list=pool().slice().sort(function(a,b){return chIdx(a)-chIdx(b)||a.s-b.s});
+  if(!list.length){toast("اختار شابتر واحد على الأقل");return}
+  run={order:list,marks:list.map(function(it){return it.parts.map(function(){return null})}),browse:true,phase:"browse"};
+  setBrowse(true);editIdx=-1;filter="all";
+  show("review");renderReview();
+});
+$("backBtn").addEventListener("click",function(){run=null;setBrowse(false);editIdx=-1;show("setup");refresh()});
+function finish(early){
+  clearTimers();
+  $("pauseBtn").textContent="إيقاف مؤقت";
+  setBrowse(false);editIdx=-1;
+  show("review");
+  filter="all";setFilter("all");
+}
+function totals(){
+  var ok=0,bad=0,open=0,all=0;
+  run.marks.forEach(function(g){g.forEach(function(v){all++;if(v===true)ok++;else if(v===false)bad++;else open++})});
+  return {ok:ok,bad:bad,open:open,all:all};
+}
+function renderSummary(){
+  var t=totals(),order=run.order;
+  $("scoreNum").textContent=t.ok+" / "+t.all;
+  var pct=t.all?Math.round(100*t.ok/t.all):0;
+  $("scorePct").textContent=pct+"% صح"+(t.open?" · لسه "+t.open+" إجابة متصححتش":"");
+  $("meterFill").style.width=pct+"%";
+  var tp={};
+  order.forEach(function(it,i){
+    var o=tp[it.t]||(tp[it.t]={ok:0,all:0});
+    run.marks[i].forEach(function(v){o.all++;if(v===true)o.ok++});
+  });
+  var keys=Object.keys(tp).sort(function(a,b){return tp[a].ok/tp[a].all-tp[b].ok/tp[b].all});
+  $("topics").innerHTML=keys.map(function(k){
+    var o=tp[k],cls=o.ok===o.all?"chip full":(o.ok/o.all<0.5?"chip low":"chip");
+    return '<span class="'+cls+'">'+esc(TOPICS[k]||k)+' <b>'+o.ok+'/'+o.all+'</b></span>';
+  }).join("");
+  $("wrongBtn").disabled=!(t.bad||t.open);
+}
+function itemState(i){
+  var m=run.marks[i];
+  if(m.some(function(v){return v===false}))return "wrong";
+  if(m.some(function(v){return v===null}))return "open";
+  return "ok";
+}
+function renderReview(){
+  if(!run.browse)renderSummary();
+  var html="",order=run.order;
+  order.forEach(function(it,i){
+    var st=itemState(i);
+    if(filter==="wrong"&&st!=="wrong")return;
+    if(filter==="open"&&st!=="open")return;
+    html+='<article class="card" data-i="'+i+'"><button class="thumb" type="button" data-zoom="'+it.id+'" aria-label="تكبير الصورة"><img src="'+imgPath(it.id)+'" alt="" loading="lazy"></button><div>';
+    html+='<div class="cardhead"><span class="no">#'+(i+1)+'</span><span>سلايد '+it.s+'</span><span>'+esc(TOPICS[it.t]||it.t)+'</span>'
+      +it.ch.map(function(c){return '<span class="chtag">'+esc(chName(c))+'</span>'}).join("")
+      +(it.edited?'<span class="badge-ed">معدّلة</span>':'')+(editIdx===i?'':'<button class="linkbtn" type="button" data-act="edit">عدّل</button>')+'</div>';
+    if(editIdx===i){html+=editFormHtml(it)+'</div></article>';return}
+    it.parts.forEach(function(p,pi){
+      var m=run.marks[i][pi];
+      html+='<div class="prow"><div>'+((p.label||p.unsure)?'<div class="plabel">'+dotHtml(p)+esc(p.label||"")+(p.unsure?' <span class="unsure">مش متأكد منها 100%</span>':"")+'</div>':"")
+        +'<div class="ans">'+esc(p.ans)+'</div></div>'
+        +'<div class="marks"><button class="mark y" type="button" data-i="'+i+'" data-p="'+pi+'" data-v="1" aria-pressed="'+(m===true)+'" aria-label="صح">✓</button>'
+        +'<button class="mark n" type="button" data-i="'+i+'" data-p="'+pi+'" data-v="0" aria-pressed="'+(m===false)+'" aria-label="غلط">✗</button></div></div>';
+    });
+    if(it.note)html+='<p class="note">'+esc(it.note)+'</p>';
+    if(it.inferred&&!it.edited)html+='<p class="note">'+esc(QNOTE)+'</p>';
+    html+='</div></article>';
+  });
+  $("cards").innerHTML=html||'<p class="meta">'+(filter==="wrong"?"مفيش إجابات غلط. كمّل كده.":"مفيش حاجة هنا.")+'</p>';
+}
+function setFilter(f){
+  filter=f;
+  $("fAll").setAttribute("aria-pressed",String(f==="all"));
+  $("fWrong").setAttribute("aria-pressed",String(f==="wrong"));
+  $("fOpen").setAttribute("aria-pressed",String(f==="open"));
+  renderReview();
+}
+function renderKeep(){var sc=window.scrollY;renderReview();window.scrollTo(0,sc)}
+$("cards").addEventListener("submit",function(e){
+  e.preventDefault();
+  var f=e.target,v=readForm(f);
+  saveEdit(f.dataset.id,v.a,v.n);editIdx=-1;renderKeep();
+});
+$("cards").addEventListener("click",function(e){
+  var act=e.target.closest("[data-act]");
+  if(act){
+    var card=act.closest(".card"),i=card?+card.dataset.i:-1;
+    if(act.dataset.act==="edit"){
+      editIdx=i;renderKeep();
+      var inp=document.querySelector('.card[data-i="'+i+'"] input');if(inp)inp.focus({preventScroll:true});
+    }else if(act.dataset.act==="cancel"){editIdx=-1;renderKeep()}
+    else if(act.dataset.act==="reset"){resetEdit(run.order[i].id);editIdx=-1;renderKeep()}
+    return;
+  }
+  var m=e.target.closest(".mark");
+  if(m){
+    var i=+m.dataset.i,p=+m.dataset.p,v=m.dataset.v==="1";
+    run.marks[i][p]=(run.marks[i][p]===v)?null:v;
+    var scroll=window.scrollY;
+    renderReview();window.scrollTo(0,scroll);
+    return;
+  }
+  var z=e.target.closest("[data-zoom]");
+  if(z){$("lightImg").src=imgPath(z.dataset.zoom);$("lightbox").hidden=false}
+});
+$("lightbox").addEventListener("click",function(){$("lightbox").hidden=true});
+$("fAll").addEventListener("click",function(){setFilter("all")});
+$("fWrong").addEventListener("click",function(){setFilter("wrong")});
+$("fOpen").addEventListener("click",function(){setFilter("open")});
+$("againBtn").addEventListener("click",function(){run=null;show("setup");refresh()});
+$("wrongBtn").addEventListener("click",function(){
+  var items=run.order.filter(function(it,i){return itemState(i)!=="ok"});
+  if(items.length)start(arrange(items));
+});
+})();
+</script>
+
+</body></html>
